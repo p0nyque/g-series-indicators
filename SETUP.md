@@ -112,8 +112,14 @@ downloads Gradle and the dependencies and takes about 3 to 7 minutes.
 2. Install the APK:
 
    ```bash
-   adb install -r app/build/outputs/apk/giuliaAA/debug/*.apk
+   scripts/install-for-car.sh
    ```
+
+   Not plain `adb install`: Android Auto hides a sideloaded Car App Library app in the car (the
+   desktop head unit still shows it), even with Unknown sources on. The script installs through
+   the phone's package installer with the Play Store recorded as installer, which Android Auto
+   accepts; app data is kept. Install every update this way. Check: Android Auto settings →
+   Customize launcher lists "G-Series Indicators (AA)".
 
    The first start asks "Let app always run in background?". Allow it for the car, so data
    keeps flowing with the phone screen off.

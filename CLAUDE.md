@@ -162,12 +162,22 @@ socket 'tcp:5277'`.
   Classic). Drive it with `adb shell input tap` + `uiautomator dump` for element bounds; the phone must be unlocked
   (`dumpsys window | grep isKeyguardShowing`), and the PIN and the first-start battery-optimisation dialog are the
   user's to answer.
-* **"App not in Android Auto"**: the DHU's app grid is the ground truth (the app sorts last, below the fold), not
-  the phone's AA "Customize launcher" list, which did not list the sideloaded app even with Unknown sources on while
-  the DHU showed and ran it (2026-11-23, AA 18.0). Check `dumpsys package org.obd.graphs.my.giulia.aa | grep
-  firstInstallTime` (was it installed then?) and AA developer settings → Unknown sources. DHU 2.0: run
-  `desktop-head-unit` with no flags (adb link; `--usb=false` is read as a serial); stdin takes `tap x y` and
-  `screenshot <file>`. Before it, confirm the phone listens: port `:149D` in `/proc/net/tcp6`.
+* **"App not in Android Auto" in the car: install with `scripts/install-for-car.sh`, never plain `adb install`.**
+  AA's app check (`CAR.VALIDATOR`) denies a sideloaded Car App Library (TEMPLATE) app in a car even with Unknown
+  sources on ("Unknown sources" admits only MEDIA / NAVIGATION-legacy / NOTIFICATION / SMS ... types, not TEMPLATE).
+  The DHU is a "developer head unit" and skips the check, so **the DHU is NOT the ground truth for the car**; the phone's
+  AA "Customize launcher" list is (it runs the same check without a car). AA accepts an app whose install record is
+  `initiatingPackageName=com.google.android.packageinstaller` + `installerPackageName=com.android.vending`; the script
+  hands the APK to the system installer with Play named as installer (KingInstaller's trick). `adb install -i
+  com.android.vending` does not work: AA reads the initiator, which is then the shell. Every update must go through the
+  script, or the app vanishes again. A pass is cached per package + version, so it can "work, then stop" after an AA
+  update clears the cache (first car drive 2026-11 worked, the next after AA 18.1 did not). Diagnose: open AA settings →
+  Customize launcher and `adb logcat | grep CAR.VALIDATOR` (`Package DENIED; failed all other checks [pkg]`). Source:
+  decompiled AA 17.7, github.com/AndreyPavlenko/Fermata/issues/846. Durable alternative: a Play internal test track.
+  DHU 2.0: run `desktop-head-unit` with no flags (adb link; `--usb=false` is read as a serial); stdin takes `tap x y`
+  and `screenshot <file>`. Before it, confirm the phone listens: port `:149D` in `/proc/net/tcp6`.
+* Never `uiautomator dump` / screenshot the phone without checking the focused app first: the user may have a private
+  chat open (it happened once).
 * Driving the phone with `adb shell input`: the user may be using it at the same time. Dump the UI and confirm the
   expected app is in front before every tap or swipe, never tap blind.
 * Firebase / Crashlytics are gone from the build (2026-10-21): no `google-services.json` is needed any more. An old

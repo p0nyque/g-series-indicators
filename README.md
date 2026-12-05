@@ -88,8 +88,11 @@ including the Android Auto Desktop Head Unit: [SETUP.md](SETUP.md).
    ```
 
    ```bash
-   adb install -r app/build/outputs/apk/giuliaAA/debug/*.apk
+   scripts/install-for-car.sh
    ```
+
+   Plain `adb install` works on the desktop head unit but Android Auto hides the app in a real car; see
+   `SETUP.md` §4.
 
 The application id is still upstream's `org.obd.graphs.my.giulia.aa`, so this app and the store version of ObdGraphs
 AA cannot be installed side by side.
